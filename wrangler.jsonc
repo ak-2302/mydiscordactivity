@@ -2,7 +2,7 @@
   "name": "mydiscordactivity-api",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-16",
-  "triggers": { "crons": ["* * * * *"] },
+  "triggers": { "crons": [] },
   "vars": {
     "DISCORD_CLIENT_ID": "1583411996588777514",
     "DISCORD_PUBLIC_KEY": "18e3354b324c99bf37da11dcf814a2e50b3e22a78a1aeec85a94d171d8db126a",
