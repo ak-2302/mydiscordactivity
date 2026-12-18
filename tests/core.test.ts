@@ -140,20 +140,3 @@ it('returns the Discord attachment URL for a verified GIF upload', async () => {
     fetchMock.mockRestore();
   }
 });
-
-it('updates only the entry point handler and verifies it', async () => {
-  const { vi } = await import('vitest');
-  const { configureEntry } = await import('../worker/setup-entry');
-  const fetchMock = vi
-    .spyOn(globalThis, 'fetch')
-    .mockResolvedValueOnce(Response.json({ access_token: 'test' }))
-    .mockResolvedValueOnce(Response.json([{ id: '42', type: 4, handler: 2 }]))
-    .mockResolvedValueOnce(Response.json({ id: '42', handler: 1 }))
-    .mockResolvedValueOnce(Response.json({ id: '42', handler: 1 }));
-  try {
-    expect(await configureEntry('123', 'test-secret')).toBe('ok');
-    expect(fetchMock.mock.calls[2][1]?.method).toBe('PATCH');
-  } finally {
-    fetchMock.mockRestore();
-  }
-});

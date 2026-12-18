@@ -1,5 +1,4 @@
 import type { D1Database } from '@cloudflare/workers-types';
-import { configureEntry } from './setup-entry';
 
 interface Env {
   DISCORD_CLIENT_ID?: string;
@@ -88,21 +87,6 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname;
     try {
-      if (path === '/api/setup-once' && request.method === 'POST') {
-        const token = request.headers.get('Authorization')?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];
-        if (!token) return json({ error: 'unauthorized' }, 401);
-        const digest = new Uint8Array(
-          await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)),
-        );
-        const hex = [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
-        if (hex !== '838bec8f63f78fc0d4e77c3c4bdaa4952f8ff63693aa19aa70d6d59389d5debf')
-          return json({ error: 'unauthorized' }, 401);
-        if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET)
-          return json({ error: 'not configured' }, 503);
-        return json({
-          status: await configureEntry(env.DISCORD_CLIENT_ID, env.DISCORD_CLIENT_SECRET),
-        });
-      }
       if (path === '/api/token' && request.method === 'POST') {
         if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET)
           return json({ error: 'not configured' }, 503);
