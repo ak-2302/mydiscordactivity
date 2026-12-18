@@ -2,5 +2,14 @@
   "name": "mydiscordactivity-api",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-16",
-  "vars": {},
+  "vars": {
+    "DISCORD_CLIENT_ID": "1583411996588777514",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mydiscordactivity",
+      "database_id": "9344a5c3-a5a6-4e40-b33e-68d738b8c81b",
+    },
+  ],
 }
