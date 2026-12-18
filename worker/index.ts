@@ -131,9 +131,9 @@ export default {
           },
         );
         if (!response.ok) return json({ error: 'upload failed' }, 502);
-        const attachment = (await response.json()) as { url?: string };
-        if (!attachment.url) return json({ error: 'invalid response' }, 502);
-        return json({ url: attachment.url });
+        const attachment = (await response.json()) as { attachment?: { url?: string } };
+        if (!attachment.attachment?.url) return json({ error: 'invalid response' }, 502);
+        return json({ url: attachment.attachment.url });
       }
       if (path === '/api/state' && (request.method === 'GET' || request.method === 'PUT')) {
         const id = await userId(request, env);

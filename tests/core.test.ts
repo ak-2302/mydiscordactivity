@@ -112,3 +112,31 @@ describe('authenticated state', () => {
     }
   });
 });
+
+it('returns the Discord attachment URL for a verified GIF upload', async () => {
+  const { vi } = await import('vitest');
+  const fetchMock = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(
+      Response.json({ application: { id: '456' }, user: { id: '123' }, scopes: ['identify'] }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ attachment: { url: 'https://cdn.discordapp.com/example.gif' } }),
+    );
+  try {
+    const form = new FormData();
+    form.append('file', new Blob(['GIF89a'], { type: 'image/gif' }), 'test.gif');
+    const response = await worker.fetch(
+      new Request('https://example.test/api/attachment', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer token' },
+        body: form,
+      }),
+      { DISCORD_CLIENT_ID: '456' },
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: 'https://cdn.discordapp.com/example.gif' });
+  } finally {
+    fetchMock.mockRestore();
+  }
+});
