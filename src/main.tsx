@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState } from 'react';
 import {
-  AppWindow,
   ArrowLeft,
   ArrowDown,
   ArrowUp,
@@ -53,6 +52,7 @@ function App() {
   const [connection, setConnection] = useState(inDiscord ? 'Discord 接続待機中' : 'ブラウザモード');
   const [notice, setNotice] = useState('');
   const [menu, setMenu] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const search = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -129,6 +129,7 @@ function App() {
         setActive(null);
         setSection('all');
         setMenu(false);
+        setSearchOpen(true);
         window.setTimeout(() => search.current?.focus(), 0);
       }
     };
@@ -141,6 +142,7 @@ function App() {
     setActive(null);
     setQuery('');
     setCategory('すべて');
+    setSearchOpen(false);
     setMenu(false);
   }
   function openApp(id: string) {
@@ -206,6 +208,8 @@ function App() {
       `${a.name} ${a.description} ${a.category}`.toLowerCase().includes(query.trim().toLowerCase()),
     );
 
+  const launcher = !current && section !== 'settings';
+
   if (!initialized)
     return (
       <div className="loading-screen" role="status">
@@ -214,60 +218,66 @@ function App() {
     );
 
   return (
-    <div className="shell" data-theme={state.theme}>
-      <header className="mobile-bar">
-        <button className="icon-button" aria-label="メニュー" onClick={() => setMenu(!menu)}>
-          {menu ? <X /> : <Menu />}
-        </button>
-        <strong>Dockyard</strong>
-      </header>
-      <aside className={`sidebar ${menu ? 'shown' : ''}`}>
-        <div className="brand">
-          <div className="brand-mark">
-            <Layers3 size={25} />
-          </div>
-          <div>
-            <strong>Dockyard</strong>
-            <span>MINI APP WORKSPACE</span>
-          </div>
-        </div>
-        <div className="nav-label">ワークスペース</div>
-        <nav>
-          {navigation.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              className={section === id && !active ? 'nav-item selected' : 'nav-item'}
-              onClick={() => navigate(id)}
-            >
-              <Icon size={19} />
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="connection">
-          <span className={session ? 'dot online' : 'dot'} />
-          <div>
-            <strong>{session?.username ?? 'ローカル利用'}</strong>
-            <small>{connection}</small>
-          </div>
-        </div>
-      </aside>
-      <main className="main">
-        <div className="topline">
-          <span>
-            WORKSPACE <ChevronRight size={14} />{' '}
-            {current?.name ?? navigation.find((n) => n.id === section)?.label}
-          </span>
-          <button
-            className="icon-button"
-            aria-label={state.theme === 'dark' ? 'ライトテーマに変更' : 'ダークテーマに変更'}
-            onClick={() =>
-              setState((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))
-            }
-          >
-            {state.theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+    <div className={`shell ${launcher ? 'launcher-view' : ''}`} data-theme={state.theme}>
+      {!launcher && (
+        <header className="mobile-bar">
+          <button className="icon-button" aria-label="メニュー" onClick={() => setMenu(!menu)}>
+            {menu ? <X /> : <Menu />}
           </button>
-        </div>
+          <strong>Dockyard</strong>
+        </header>
+      )}
+      {!launcher && (
+        <aside className={`sidebar ${menu ? 'shown' : ''}`}>
+          <div className="brand">
+            <div className="brand-mark">
+              <Layers3 size={25} />
+            </div>
+            <div>
+              <strong>Dockyard</strong>
+              <span>MINI APP WORKSPACE</span>
+            </div>
+          </div>
+          <div className="nav-label">ワークスペース</div>
+          <nav>
+            {navigation.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                className={section === id && !active ? 'nav-item selected' : 'nav-item'}
+                onClick={() => navigate(id)}
+              >
+                <Icon size={19} />
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="connection">
+            <span className={session ? 'dot online' : 'dot'} />
+            <div>
+              <strong>{session?.username ?? 'ローカル利用'}</strong>
+              <small>{connection}</small>
+            </div>
+          </div>
+        </aside>
+      )}
+      <main className="main">
+        {!launcher && (
+          <div className="topline">
+            <span>
+              WORKSPACE <ChevronRight size={14} />{' '}
+              {current?.name ?? navigation.find((n) => n.id === section)?.label}
+            </span>
+            <button
+              className="icon-button"
+              aria-label={state.theme === 'dark' ? 'ライトテーマに変更' : 'ダークテーマに変更'}
+              onClick={() =>
+                setState((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))
+              }
+            >
+              {state.theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
+          </div>
+        )}
         {current ? (
           <div className="tool-page">
             <button className="back" onClick={() => navigate('all')}>
@@ -342,56 +352,64 @@ function App() {
           </div>
         ) : (
           <>
-            <section className="intro">
-              <div className="eyebrow">
-                <span className="signal" /> PERSONAL WORKSPACE
-              </div>
-              <h1>
-                {section === 'all'
-                  ? 'アプリランチャー'
-                  : section === 'favorites'
-                    ? 'お気に入り'
-                    : '最近使ったアプリ'}
-              </h1>
-              <p>
-                {section === 'all'
-                  ? '必要なツールを選んで、ここから起動できます。'
-                  : section === 'favorites'
-                    ? '登録したアプリをすぐに開けます。'
-                    : '最近起動したアプリを表示します。'}
-              </p>
-            </section>
-            <div className="controls">
-              <label className="search">
-                <Search size={19} />
-                <input
-                  ref={search}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="アプリを検索"
-                  aria-label="アプリを検索"
-                />
-                <kbd>⌘ K</kbd>
-              </label>
-              <select
-                aria-label="カテゴリで絞り込む"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {['すべて', 'ユーティリティ', '開発ツール', 'ゲーム'].map((c) => (
-                  <option key={c} value={c}>
-                    {c === 'すべて' ? '全カテゴリ' : c}
-                  </option>
+            <div className="launcher-toolbar">
+              <nav aria-label="ランチャー">
+                {navigation.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    className={section === id ? 'icon-button selected' : 'icon-button'}
+                    aria-label={label}
+                    aria-current={section === id ? 'page' : undefined}
+                    title={label}
+                    onClick={() => navigate(id)}
+                  >
+                    <Icon size={20} />
+                  </button>
                 ))}
-              </select>
+              </nav>
+              <button
+                className="icon-button"
+                aria-label="アプリを検索"
+                aria-expanded={searchOpen}
+                title="アプリを検索"
+                onClick={() => {
+                  if (searchOpen) {
+                    setQuery('');
+                    setCategory('すべて');
+                  }
+                  setSearchOpen(!searchOpen);
+                  if (!searchOpen) window.setTimeout(() => search.current?.focus(), 0);
+                }}
+              >
+                {searchOpen ? <X size={20} /> : <Search size={20} />}
+              </button>
             </div>
-            <div className="section-head">
-              <div>
-                <AppWindow size={19} />
-                <h2>{section === 'all' ? '利用できるアプリ' : 'アプリ'}</h2>
+            {searchOpen && (
+              <div className="controls launcher-controls">
+                <label className="search">
+                  <Search size={19} />
+                  <input
+                    ref={search}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="アプリを検索"
+                    aria-label="アプリを検索"
+                  />
+                </label>
+                <select
+                  aria-label="カテゴリで絞り込む"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  {['すべて', 'ユーティリティ', '開発ツール', 'ゲーム'].map((c) => (
+                    <option key={c} value={c}>
+                      {c === 'すべて' ? '全カテゴリ' : c}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <span>{list.length} APPS</span>
-            </div>
+            )}
+            <h1 className="visually-hidden">{navigation.find((n) => n.id === section)?.label}</h1>
             <div className="app-grid">
               {list.map((a) => (
                 <article className="app-card" key={a.id}>
@@ -402,8 +420,6 @@ function App() {
                   >
                     <AppIcon app={a} />
                     <span className="card-title">{a.name}</span>
-                    <span className="card-desc">{a.description}</span>
-                    <span className="category">{a.category}</span>
                   </button>
                   <button
                     className={`favorite ${state.favorites.includes(a.id) ? 'is-favorite' : ''}`}
@@ -425,14 +441,16 @@ function App() {
             )}
           </>
         )}
-        <footer>
-          <span>
-            <span className="dot online" /> 個人モード
-          </span>
-          <span>
-            <Check size={14} /> Dockyard v0.1
-          </span>
-        </footer>
+        {!launcher && (
+          <footer>
+            <span>
+              <span className="dot online" /> 個人モード
+            </span>
+            <span>
+              <Check size={14} /> Dockyard v0.1
+            </span>
+          </footer>
+        )}
       </main>
       {notice && (
         <div className="toast" role="status">
