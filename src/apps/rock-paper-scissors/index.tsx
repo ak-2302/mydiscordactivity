@@ -12,6 +12,7 @@ export function RockPaperScissorsTool({ onResult }: Pick<ToolProps, 'onResult'>)
   const [round, setRound] = useState<{ player: number; computer: number; count: number } | null>(
     null,
   );
+  const [score, setScore] = useState({ wins: 0, losses: 0, ties: 0 });
   return (
     <div className="tool-stack">
       <output key={round?.count ?? 0} className="result draw-result" aria-live="polite">
@@ -26,12 +27,21 @@ export function RockPaperScissorsTool({ onResult }: Pick<ToolProps, 'onResult'>)
             onClick={() => {
               const computer = randomIndex(3);
               setRound((old) => ({ player, computer, count: (old?.count ?? 0) + 1 }));
+              const outcome = judgeHand(player, computer);
+              setScore((old) => ({
+                wins: old.wins + Number(outcome === '勝ち'),
+                losses: old.losses + Number(outcome === '負け'),
+                ties: old.ties + Number(outcome === 'あいこ'),
+              }));
             }}
           >
             {symbols[player]} {hand}
           </button>
         ))}
       </div>
+      <small>
+        勝ち {score.wins} · 負け {score.losses} · あいこ {score.ties}
+      </small>
       <button
         disabled={!round}
         onClick={() =>

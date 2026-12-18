@@ -19,7 +19,10 @@ export function CalculatorTool({ onResult }: Pick<ToolProps, 'onResult'>) {
       <input
         id="expression"
         value={expression}
-        onChange={(e) => setExpression(e.target.value)}
+        onChange={(e) => {
+          setExpression(e.target.value);
+          setResult('');
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') evaluate();
         }}
@@ -54,14 +57,16 @@ export function CalculatorTool({ onResult }: Pick<ToolProps, 'onResult'>) {
                 ? evaluate()
                 : k === 'C'
                   ? (setExpression(''), setResult(''))
-                  : setExpression((v) => v + k)
+                  : (setExpression((v) => v + k), setResult(''))
             }
           >
             {k}
           </button>
         ))}
       </div>
-      <output className="result">{result || '—'}</output>
+      <output className="result" aria-live="polite">
+        {result || '—'}
+      </output>
       <button disabled={!result || result === '計算できません'} onClick={() => onResult(result)}>
         結果を共有
       </button>

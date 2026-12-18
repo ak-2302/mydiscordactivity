@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ToolProps } from '../types';
+import { randomIndex } from '../random';
 
 export function DiceTool({ onResult }: Pick<ToolProps, 'onResult'>) {
   const [sides, setSides] = useState(6);
@@ -13,21 +14,31 @@ export function DiceTool({ onResult }: Pick<ToolProps, 'onResult'>) {
           min={2}
           max={1000}
           value={sides}
-          onChange={(e) =>
-            setSides(Math.min(1000, Math.max(2, Math.floor(Number(e.target.value) || 2))))
-          }
+          onChange={(e) => {
+            setSides(Math.min(1000, Math.max(2, Math.floor(Number(e.target.value) || 2))));
+            setRoll(null);
+          }}
         />
       </label>
-      <output className="result">{roll ?? '—'}</output>
+      <div className="inline wrap dice-presets">
+        {[6, 12, 20].map((preset) => (
+          <button
+            key={preset}
+            onClick={() => {
+              setSides(preset);
+              setRoll(null);
+            }}
+          >
+            D{preset}
+          </button>
+        ))}
+      </div>
+      <output className="result" aria-live="polite">
+        {roll ?? '—'}
+      </output>
       <button
         onClick={() => {
-          const limit = Math.floor(0x100000000 / sides) * sides;
-          const buf = new Uint32Array(1);
-          do {
-            crypto.getRandomValues(buf);
-          } while (buf[0] >= limit);
-          const n = (buf[0] % sides) + 1;
-          setRoll(n);
+          setRoll(randomIndex(sides) + 1);
         }}
       >
         ダイスを振る

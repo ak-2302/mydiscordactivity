@@ -16,7 +16,9 @@ export function CoinTool({ onResult }: Pick<ToolProps, 'onResult'>) {
           {flip ? side : '◉'}
         </div>
       </div>
-      <output aria-live="polite">{flip ? side : 'コインを投げてください'}</output>
+      <output className="coin-result" aria-live="polite">
+        {flip ? side : 'コインを投げてください'}
+      </output>
       <button
         onClick={() => {
           const side = randomIndex(2);

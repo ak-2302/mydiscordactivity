@@ -27,6 +27,7 @@ export function RouletteTool({ value, onChange, onResult }: ToolProps) {
         }}
         placeholder={'候補 A\n候補 B\n候補 C'}
       />
+      <small>{items.length}件の候補</small>
       <output key={spin} className="result draw-result" aria-live="polite">
         {result || '—'}
       </output>

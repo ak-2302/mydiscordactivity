@@ -38,9 +38,17 @@ export function ColorTool({ onResult }: Pick<ToolProps, 'onResult'>) {
           if (hexToRgb(next)) setHex(next);
         }}
       />
+      <div
+        className="color-swatch"
+        style={{ backgroundColor: hex }}
+        aria-label={`選択中の色 ${hex}`}
+      />
       {!hexToRgb(text) && <small role="status">#RRGGBB の形式で入力してください。</small>}
       <output className="result">RGB({rgb.join(', ')})</output>
-      <button onClick={() => onResult(`${hex.toUpperCase()} / RGB(${rgb.join(', ')})`)}>
+      <button
+        disabled={!hexToRgb(text)}
+        onClick={() => onResult(`${hex.toUpperCase()} / RGB(${rgb.join(', ')})`)}
+      >
         色を共有
       </button>
     </div>

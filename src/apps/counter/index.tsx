@@ -25,6 +25,15 @@ export function CounterTool({ value, onChange }: Pick<ToolProps, 'value' | 'onCh
         onChange={(event) => onChange(event.target.value)}
         placeholder="文章を入力してください"
       />
+      {value && (
+        <button
+          onClick={() => {
+            if (window.confirm('入力した文章を消去しますか？')) onChange('');
+          }}
+        >
+          入力を消去
+        </button>
+      )}
       <div className="count-stats" aria-live="polite">
         <div>
           <strong>{count.characters}</strong>

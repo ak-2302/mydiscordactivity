@@ -11,8 +11,8 @@ export function MemoTool({ value, onChange, onResult }: ToolProps) {
         onChange={(event) => onChange(event.target.value)}
         placeholder="メモを入力してください"
       />
-      <small>メモは自動保存されます。</small>
-      <button onClick={() => onResult(value)} disabled={!value}>
+      <small>{value.length}文字 · 自動保存</small>
+      <button onClick={() => onResult(value)} disabled={!value.trim()}>
         本文を共有
       </button>
     </div>
