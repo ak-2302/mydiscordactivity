@@ -1,4 +1,5 @@
 import type { D1Database } from '@cloudflare/workers-types';
+import { configureEntry } from './setup-entry';
 
 interface Env {
   DISCORD_CLIENT_ID?: string;
@@ -84,9 +85,33 @@ async function userId(request: Request, env: Env): Promise<string | null> {
 }
 
 export default {
+  async scheduled(_controller: unknown, env: Env): Promise<void> {
+    if (!env.DB || !env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET) return;
+    const previous = await env.DB.prepare('SELECT state FROM user_state WHERE user_id = ?')
+      .bind('__dockyard_setup__')
+      .first<{ state: string }>();
+    if (previous && JSON.parse(previous.state).status === 'ok') return;
+    let status = 'request-failed';
+    try {
+      status = await configureEntry(env.DISCORD_CLIENT_ID, env.DISCORD_CLIENT_SECRET);
+    } catch {
+      /* 認証情報をログに出さず再試行する */
+    }
+    await env.DB.prepare(
+      'INSERT INTO user_state (user_id, state) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET state = excluded.state, updated_at = CURRENT_TIMESTAMP',
+    )
+      .bind('__dockyard_setup__', JSON.stringify({ status }))
+      .run();
+  },
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname;
     try {
+      if (path === '/api/setup-status' && request.method === 'GET' && env.DB) {
+        const row = await env.DB.prepare('SELECT state FROM user_state WHERE user_id = ?')
+          .bind('__dockyard_setup__')
+          .first<{ state: string }>();
+        return json({ status: row ? JSON.parse(row.state).status : 'pending' });
+      }
       if (path === '/api/token' && request.method === 'POST') {
         if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET)
           return json({ error: 'not configured' }, 503);
