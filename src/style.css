@@ -812,3 +812,97 @@ details[open] > summary {
   border-radius: 1rem;
   background: white;
 }
+
+.time-display,
+.lap-list,
+.count-stats strong {
+  font-variant-numeric: tabular-nums;
+}
+.lap-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.lap-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.color-input {
+  width: 100%;
+  height: 5rem;
+  padding: 0.3rem !important;
+  cursor: pointer;
+}
+.coin-stage {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  perspective: 700px;
+}
+.coin-face {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.3rem double #ba8635;
+  background: linear-gradient(135deg, #ffe3a2, #db9d38);
+  color: #52350c;
+  font-size: 2rem;
+  font-weight: 700;
+  box-shadow: 0 0.4rem 1rem #0004;
+}
+.coin-flip {
+  animation: coin-toss 650ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.draw-result {
+  animation: draw-in 300ms ease-out;
+}
+@keyframes coin-toss {
+  from {
+    transform: rotateX(0) translateY(0);
+  }
+  45% {
+    transform: rotateX(540deg) translateY(-2rem);
+  }
+  to {
+    transform: rotateX(1080deg) translateY(0);
+  }
+}
+@keyframes draw-in {
+  from {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.count-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+.count-stats div {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.8rem;
+  border-radius: 0.8rem;
+  background: var(--panel);
+}
+.count-stats strong {
+  font-size: 1.5rem;
+}
+.count-stats span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin-flip,
+  .draw-result {
+    animation: none;
+  }
+}
