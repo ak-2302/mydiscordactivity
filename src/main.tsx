@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { apps, type MiniApp } from './apps/registry';
 import { Tool } from './apps/Tool';
+import { previewDocument } from './studio/model';
 import {
   emptyState,
   loadLocal,
@@ -13,6 +14,10 @@ import {
 } from './storage/state';
 import { connectDiscord, shareText, shareGif, type DiscordSession } from './discord/client';
 import './style.css';
+
+if (import.meta.hot) {
+  import.meta.hot.on('studio:apps-changed', () => window.location.reload());
+}
 
 function App() {
   const inDiscord = new URLSearchParams(window.location.search).has('frame_id');
@@ -134,16 +139,25 @@ function App() {
               <h1>{current.name}</h1>
             </header>
             <div className="simple-tool-content">
-              <Tool
-                key={current.id}
-                id={current.id}
-                value={state.data[current.id] ?? ''}
-                onChange={(value) =>
-                  setState((s) => ({ ...s, data: { ...s.data, [current.id]: value } }))
-                }
-                onResult={(value) => void share(value)}
-                onMedia={(url) => void shareMedia(url)}
-              />
+              {current.custom ? (
+                <iframe
+                  className="custom-preview"
+                  title={current.name}
+                  sandbox="allow-scripts"
+                  srcDoc={previewDocument(current.custom)}
+                />
+              ) : (
+                <Tool
+                  key={current.id}
+                  id={current.id}
+                  value={state.data[current.id] ?? ''}
+                  onChange={(value) =>
+                    setState((s) => ({ ...s, data: { ...s.data, [current.id]: value } }))
+                  }
+                  onResult={(value) => void share(value)}
+                  onMedia={(url) => void shareMedia(url)}
+                />
+              )}
             </div>
           </section>
         ) : (

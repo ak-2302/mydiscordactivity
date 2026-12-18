@@ -1,4 +1,7 @@
+import customApps from './custom.json';
+import type { CustomApp } from '../studio/model';
 import {
+  Blocks,
   Images,
   Calculator,
   NotebookPen,
@@ -23,9 +26,10 @@ export interface MiniApp {
   share: boolean;
   icon: LucideIcon;
   color: string;
+  custom?: CustomApp;
 }
 
-export const apps: MiniApp[] = [
+const builtInApps: MiniApp[] = [
   {
     id: 'gif-picker',
     name: 'GIFピッカー',
@@ -130,4 +134,22 @@ export const apps: MiniApp[] = [
     icon: FileText,
     color: 'slate',
   },
+];
+
+export const apps: MiniApp[] = [
+  ...builtInApps,
+  ...(customApps as CustomApp[]).map((app): MiniApp => ({
+    id: app.id,
+    name: app.name,
+    description: '',
+    category: 'ユーティリティ',
+    version: '1.0',
+    modes: ['personal'],
+    permissions: [],
+    storage: 'none',
+    share: false,
+    icon: Blocks,
+    color: 'blue',
+    custom: app,
+  })),
 ];

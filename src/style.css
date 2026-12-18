@@ -805,3 +805,10 @@ details[open] > summary {
     animation: none;
   }
 }
+.custom-preview {
+  width: 100%;
+  min-height: 65vh;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: white;
+}
