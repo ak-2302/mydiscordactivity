@@ -48,21 +48,3 @@ export async function shareText(session: DiscordSession | null, text: string): P
     await navigator.clipboard.writeText(text);
   }
 }
-
-export async function shareGif(session: DiscordSession, url: string): Promise<void> {
-  const response = await fetch(url, { referrerPolicy: 'no-referrer' });
-  if (!response.ok || Number(response.headers.get('Content-Length') ?? 0) > 8 * 1024 * 1024)
-    throw new Error('GIFを取得できません');
-  const blob = await response.blob();
-  if (blob.size > 8 * 1024 * 1024) throw new Error('GIFが大きすぎます');
-  const data = new FormData();
-  data.append('file', blob, 'animation.gif');
-  const upload = await fetch('/api/attachment', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${session.token}` },
-    body: data,
-  });
-  if (!upload.ok) throw new Error('アップロードできません');
-  const { url: mediaUrl } = (await upload.json()) as { url: string };
-  await session.sdk.commands.openShareMomentDialog({ mediaUrl });
-}

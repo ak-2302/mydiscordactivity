@@ -21,9 +21,8 @@ Codex から同じ JSON を編集しても開発画面に反映されます。St
 
 ## 初期アプリ
 
-- GIFピッカーで HTTPS URL を登録し、カテゴリ、タグ、お気に入り、最近使用した項目で探せます。画像は登録先から読み込みます。利用権限のある画像を登録してください。
-- 電卓、メモ帳、TODO、タイマー、ダイス、JSON エディタ、Markdown エディタを利用できます。
-- 共有操作は明示的にボタンを押した場合だけ実行します。ブラウザではクリップボードへコピーします。Discord ではテキストを Activity のリンクとともに共有し、GIF は添付アップロード後に共有ダイアログを開きます。GIF の取得先が CORS を許可している必要があります。
+- 電卓、メモ帳、タイマー、ダイスを利用できます。
+- 共有操作はボタンを押した場合だけ実行します。ブラウザではクリップボードへコピーし、Discord では共有ダイアログを開きます。
 
 ## Discord と Cloudflare の設定
 
@@ -66,7 +65,7 @@ Codex から同じ JSON を編集しても開発画面に反映されます。St
 
    Cloudflare Pages のビルドコマンドを `npm run build`、出力先を `dist` に設定し、ビルド環境に `VITE_DISCORD_CLIENT_ID` を指定します。Node.js 24 を使用してください。
 
-6. Portal の URL Mappings で `/` を Pages のホスト名、`/api` を Worker のホスト名と `/api` パスに対応付けます。Target にプロトコルは付けません。外部 GIF の読み込みには配信元に応じた URL Mapping が必要です。Interactions Endpoint URL は Worker の `/api/interactions` を指定します。
+6. Portal の URL Mappings で `/` を Pages のホスト名、`/api` を Worker のホスト名と `/api` パスに対応付けます。Target にプロトコルは付けません。Interactions Endpoint URL は Worker の `/api/interactions` を指定します。
 7. Entry Point を APP_HANDLER に変更する場合は、設定済みの `.dev.vars` を使って次を実行します。既存の Entry Point だけを更新します。
 
    ```sh

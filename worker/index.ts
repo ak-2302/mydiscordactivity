@@ -107,34 +107,6 @@ export default {
         const result = (await response.json()) as { access_token: string };
         return json({ access_token: result.access_token });
       }
-      if (path === '/api/attachment' && request.method === 'POST') {
-        if (!(await userId(request, env))) return json({ error: 'unauthorized' }, 401);
-        const bytes = await readBytes(request, 8 * 1024 * 1024 + 65536);
-        const form = await new Request('https://local.invalid', {
-          method: 'POST',
-          headers: { 'Content-Type': request.headers.get('Content-Type') ?? '' },
-          body: bytes,
-        }).formData();
-        const file = form.get('file');
-        if (!file || typeof file === 'string' || file.size > 8 * 1024 * 1024)
-          return json({ error: 'invalid file' }, 400);
-        const magic = new TextDecoder().decode(await file.slice(0, 6).arrayBuffer());
-        if (magic !== 'GIF87a' && magic !== 'GIF89a') return json({ error: 'invalid GIF' }, 400);
-        const upload = new FormData();
-        upload.append('file', new Blob([file], { type: 'image/gif' }), 'animation.gif');
-        const response = await fetch(
-          `https://discord.com/api/v10/applications/${env.DISCORD_CLIENT_ID}/attachment`,
-          {
-            method: 'POST',
-            headers: { Authorization: request.headers.get('Authorization')! },
-            body: upload,
-          },
-        );
-        if (!response.ok) return json({ error: 'upload failed' }, 502);
-        const attachment = (await response.json()) as { attachment?: { url?: string } };
-        if (!attachment.attachment?.url) return json({ error: 'invalid response' }, 502);
-        return json({ url: attachment.attachment.url });
-      }
       if (path === '/api/state' && (request.method === 'GET' || request.method === 'PUT')) {
         const id = await userId(request, env);
         if (!id) return json({ error: 'unauthorized' }, 401);

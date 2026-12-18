@@ -12,7 +12,7 @@ import {
   saveLocal,
   type WorkspaceState,
 } from './storage/state';
-import { connectDiscord, shareText, shareGif, type DiscordSession } from './discord/client';
+import { connectDiscord, shareText, type DiscordSession } from './discord/client';
 import './style.css';
 
 if (import.meta.hot) {
@@ -101,18 +101,6 @@ function App() {
       setNotice(e instanceof Error ? e.message : '共有できませんでした。');
     }
   }
-  async function shareMedia(url: string) {
-    if (!session) {
-      await share(url);
-      return;
-    }
-    try {
-      await shareGif(session, url);
-      setNotice('GIFの共有画面を開きました。');
-    } catch {
-      setNotice('GIFを共有できませんでした。URL共有も利用できます。');
-    }
-  }
   const current = apps.find((app) => app.id === active);
 
   if (!initialized)
@@ -155,7 +143,6 @@ function App() {
                     setState((s) => ({ ...s, data: { ...s.data, [current.id]: value } }))
                   }
                   onResult={(value) => void share(value)}
-                  onMedia={(url) => void shareMedia(url)}
                 />
               )}
             </div>
