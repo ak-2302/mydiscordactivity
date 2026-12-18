@@ -114,7 +114,7 @@ function App() {
     <div className="shell simple-shell" data-theme={state.theme}>
       <main className="simple-main">
         {current ? (
-          <section className="simple-tool" key={current.id}>
+          <section className="simple-tool" data-app={current.id} key={current.id}>
             <header className="simple-tool-header">
               <button
                 className="back-icon"

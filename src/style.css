@@ -745,18 +745,27 @@ details[open] > summary {
 }
 .simple-tool {
   animation: page-arrive 250ms ease-out both;
+  min-height: calc(100vh - clamp(2rem, 8vw, 6rem));
+  display: flex;
+  flex-direction: column;
 }
 .simple-tool-header {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1.5rem;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  max-width: 36rem;
+  min-height: 2.75rem;
+  margin: 0 auto 1.5rem;
 }
 .simple-tool-header h1 {
   font-size: 1.4rem;
   letter-spacing: -0.025em;
 }
 .back-icon {
+  position: absolute;
+  left: 0;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -777,7 +786,34 @@ details[open] > summary {
   transform: scale(0.94);
 }
 .simple-tool-content {
+  width: 100%;
+  max-width: 36rem;
+  margin: auto;
+  padding: 1.5rem 0 3rem;
+}
+.simple-tool[data-app='notes'] .simple-tool-content,
+.simple-tool[data-app='counter'] .simple-tool-content,
+.simple-tool[data-app='roulette'] .simple-tool-content,
+.simple-tool:has(.custom-preview) .simple-tool-content {
   max-width: 44rem;
+}
+.simple-tool-content .tool-stack {
+  justify-items: stretch;
+  text-align: center;
+}
+.simple-tool-content .tool-stack > label,
+.simple-tool-content .tool-stack > small {
+  text-align: left;
+}
+.simple-tool-content .tool-stack > input:not([type='color']) {
+  width: 100%;
+}
+.simple-tool-content .tool-stack > .inline {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.simple-tool-content .tool-stack textarea {
+  text-align: left;
 }
 @keyframes app-arrive {
   from {
@@ -904,6 +940,124 @@ details[open] > summary {
   .coin-flip,
   .draw-result {
     animation: none;
+  }
+}
+
+.simple-tool[data-app='timer'] .simple-tool-content {
+  max-width: 32rem;
+}
+.timer-duration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--muted);
+}
+.simple-tool-content .timer-duration {
+  text-align: center !important;
+}
+.timer-duration input {
+  width: 5.5rem;
+  padding: 0.6rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.timer-presets {
+  width: 100%;
+}
+.timer-presets button {
+  border-radius: 999px;
+}
+.timer-presets button[aria-pressed='true'] {
+  background: #513831;
+  border-color: #d48b73;
+  color: #ffd1c3;
+}
+.timer-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  margin: 1.25rem auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, #202632 43%, #242b38 68%, transparent 69%);
+  box-shadow:
+    0 1.5rem 3rem #0003,
+    inset 0 0 2rem #ffad9c0b;
+}
+.timer-dial svg {
+  width: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+.timer-dial circle {
+  fill: none;
+  stroke-width: 8;
+}
+.timer-track {
+  stroke: #3a4354;
+}
+.timer-progress {
+  stroke: #ffad9c;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear;
+  filter: drop-shadow(0 0 0.35rem #ffad9c90);
+}
+.timer-dial-center {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+.timer-caption,
+.timer-state {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.timer-dial .result {
+  padding: 0;
+  font-size: clamp(2.7rem, 10vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+.timer-state {
+  color: #ffbdac;
+}
+.timer-complete {
+  color: #ffbdac;
+  font-weight: 700;
+}
+.timer-actions button {
+  flex: 1;
+  min-height: 3rem;
+}
+.timer-actions .timer-primary {
+  background: #c87963;
+  border-color: #e1957d;
+  color: #151923;
+  font-weight: 700;
+}
+.timer-actions .timer-primary:hover {
+  background: #e39b84;
+}
+@media (max-width: 540px) {
+  .simple-tool-content {
+    padding-top: 1rem;
+  }
+  .timer-dial {
+    width: min(100%, 16rem);
+    margin: 0.75rem auto;
+  }
+  .timer-duration {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-progress {
+    transition: none;
   }
 }
 .color-swatch {
